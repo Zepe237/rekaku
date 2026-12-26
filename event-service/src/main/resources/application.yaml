@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: event-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${EVENT_PORT:5441}/event_db}
+    username: ${EVENT_NAME:event_db_user}
+    password: ${EVENT_PASSWORD:event_secret_pwd}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    open-in-view: false
+
+    # Flyway
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+server:
+  port: ${SERVER_PORT:8082}
+  # Sondes de santé Kubernetes (Liveness / Readiness probes)
+  management:
+    endpoint:
+      health:
+        probes:
+          enabled: true
+health:
+  livenessstate:
+    enabled: true
+  readinessstate:
+    enabled: true
+endpoints:
+  web:
+    exposure:
+      include: health,info
