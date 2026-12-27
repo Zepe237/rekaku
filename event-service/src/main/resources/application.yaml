@@ -21,12 +21,12 @@ management:
     health:
       probes:
         enabled: true
-health:
-  livenessstate:
-    enabled: true
-  readinessstate:
-    enabled: true
-endpoints:
-  web:
-    exposure:
-      include: health,info
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
