@@ -33,6 +33,7 @@ public class EventController {
     public EventResponse createEvent(@Valid @RequestBody EventRequest eventRequest){
         return eventService.createEvent(eventRequest);
     }
+    /*
     @Operation(summary = "Get all Events", description = "Get all event created")
     @ApiResponses(value = {
             @ApiResponse(
@@ -45,6 +46,8 @@ public class EventController {
     public List<EventResponse> findAll(){
         return eventService.findAll() ;
     }
+    */
+
 
     @Operation(summary = "Get event by reference", description = "get events by reference")
     @ApiResponses(
@@ -60,7 +63,8 @@ public class EventController {
             }
     )
     @ResponseStatus(HttpStatus.OK)
-    public EventResponse findById(@Valid @RequestParam String reference){
-        return eventService.findByRefence(reference);
+    @GetMapping("/{reference}")
+    public EventResponse findByReference(@PathVariable String reference){
+        return eventService.findByReference(reference);
     }
 }

@@ -57,21 +57,24 @@ public class EventService {
         return eventMapper.toResponse(eventCreated);
 
     }
+    @Transactional
     public List<EventResponse>findAll(){
         List<Event> events = eventRepository.findAll();
         return events.stream()
                 .map(eventMapper::toResponse)
                 .toList();
     }
-    @Cacheable(value = EVENT_CACHE, key = "#event.reference()")
-    public EventResponse findByRefence(String reference){
+    @Transactional
+    @Cacheable(value = EVENT_CACHE, key = "#reference()")
+    public EventResponse findByReference(String reference){
         Optional<Event> event = eventRepository.findByReference(reference);
         if(event.isEmpty()){
             throw new EventNotFoundException(reference);
         }
         return eventMapper.toResponse(event.get());
     }
-    @Cacheable(value = EVENT_CACHE, key = "#event.id()")
+    @Transactional
+    @Cacheable(value = EVENT_CACHE, key = "#id()")
     public EventResponse findById(UUID id){
         Optional<Event> event = eventRepository.findById(id);
         if(event.isEmpty()){
@@ -79,12 +82,5 @@ public class EventService {
         }
         return eventMapper.toResponse(event.get());
     }
-    @Cacheable(value = EVENT_CACHE, key = "#event.title()")
-    public EventResponse findByTitle(String title){
-        Optional<Event> event = eventRepository.findByTitle(title);
-        if(event.isEmpty()){
-            throw new EventNotFoundException(title);
-        }
-        return eventMapper.toResponse(event.get());
-    }
+
 }

@@ -10,9 +10,11 @@ spring:
       ddl-auto: ${JPA_DDL_AUTO:validate}
     open-in-view: false
   data:
-    host: localhost
-    port: 6379
-  cache: redis
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
     # Flyway
   flyway:
     enabled: ${FLYWAY_ENABLED:true}

@@ -1,6 +1,7 @@
 package com.feusap.rekaku.event_service.config;
 
 import com.feusap.rekaku.event_service.domain.Event;
+import com.feusap.rekaku.event_service.dto.EventResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -19,7 +20,7 @@ public class RedisCacheConfig {
                 .entryTtl(Duration.ofMinutes(5))
                 .disableCachingNullValues()
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(
-                        new JacksonJsonRedisSerializer<>(Event.class)
+                        new JacksonJsonRedisSerializer<>(EventResponse.class)
                 ));
         return RedisCacheManager.builder(redisConnectionFactory)
                 .cacheDefaults(cacheConfiguration)

@@ -17,8 +17,5 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             String venueName, String city, EventStatus excludedStatus,
             Instant newEndAt, Instant newStartAt);
 
-    @Override
-    Optional<Event> findById(UUID uuid);
     Optional<Event> findByReference(String reference);
-    Optional<Event> findByTitle(String title);
 }
