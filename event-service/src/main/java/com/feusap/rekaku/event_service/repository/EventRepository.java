@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 @Repository
 public interface EventRepository extends JpaRepository<Event, UUID> {
@@ -15,4 +16,9 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     boolean existsByVenueNameAndCityAndStatusNotAndStartAtBeforeAndEndAtAfter(
             String venueName, String city, EventStatus excludedStatus,
             Instant newEndAt, Instant newStartAt);
+
+    @Override
+    Optional<Event> findById(UUID uuid);
+    Optional<Event> findByReference(String reference);
+    Optional<Event> findByTitle(String title);
 }

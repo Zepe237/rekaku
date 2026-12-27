@@ -11,6 +11,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/event")
 @AllArgsConstructor
@@ -29,5 +32,35 @@ public class EventController {
     @PostMapping
     public EventResponse createEvent(@Valid @RequestBody EventRequest eventRequest){
         return eventService.createEvent(eventRequest);
+    }
+    @Operation(summary = "Get all Events", description = "Get all event created")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "find all events"
+            )
+    })
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping
+    public List<EventResponse> findAll(){
+        return eventService.findAll() ;
+    }
+
+    @Operation(summary = "Get event by reference", description = "get events by reference")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "event finded"
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Event Not found"
+                    )
+            }
+    )
+    @ResponseStatus(HttpStatus.OK)
+    public EventResponse findById(@Valid @RequestParam String reference){
+        return eventService.findByRefence(reference);
     }
 }

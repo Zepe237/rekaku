@@ -6,20 +6,28 @@ import com.feusap.rekaku.event_service.domain.Seat;
 import com.feusap.rekaku.event_service.dto.EventRequest;
 import com.feusap.rekaku.event_service.dto.EventResponse;
 import com.feusap.rekaku.event_service.dto.SectionRequest;
+import com.feusap.rekaku.event_service.exception.EventNotFoundException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @AllArgsConstructor
 public class EventService {
+    public static final String EVENT_CACHE = "events";
     private final EventRepository eventRepository;
     private final EventMapper eventMapper;
     @Transactional
@@ -48,5 +56,35 @@ public class EventService {
         Event eventCreated = eventRepository.save(event);
         return eventMapper.toResponse(eventCreated);
 
+    }
+    public List<EventResponse>findAll(){
+        List<Event> events = eventRepository.findAll();
+        return events.stream()
+                .map(eventMapper::toResponse)
+                .toList();
+    }
+    @Cacheable(value = EVENT_CACHE, key = "#event.reference()")
+    public EventResponse findByRefence(String reference){
+        Optional<Event> event = eventRepository.findByReference(reference);
+        if(event.isEmpty()){
+            throw new EventNotFoundException(reference);
+        }
+        return eventMapper.toResponse(event.get());
+    }
+    @Cacheable(value = EVENT_CACHE, key = "#event.id()")
+    public EventResponse findById(UUID id){
+        Optional<Event> event = eventRepository.findById(id);
+        if(event.isEmpty()){
+            throw new EventNotFoundException(id);
+        }
+        return eventMapper.toResponse(event.get());
+    }
+    @Cacheable(value = EVENT_CACHE, key = "#event.title()")
+    public EventResponse findByTitle(String title){
+        Optional<Event> event = eventRepository.findByTitle(title);
+        if(event.isEmpty()){
+            throw new EventNotFoundException(title);
+        }
+        return eventMapper.toResponse(event.get());
     }
 }
