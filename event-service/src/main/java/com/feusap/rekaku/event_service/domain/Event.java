@@ -1,6 +1,7 @@
 package com.feusap.rekaku.event_service.domain;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -42,6 +43,9 @@ public class Event {
     private EventStatus status;
     @Column(nullable = false)
     private Instant createdAt;
+    @Column(nullable = false)
+    Instant endAt;
+    @Setter(AccessLevel.NONE)
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Seat> seats = new ArrayList<>();
 

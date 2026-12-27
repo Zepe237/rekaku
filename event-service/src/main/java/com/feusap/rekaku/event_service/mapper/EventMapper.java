@@ -32,6 +32,7 @@ public class EventMapper {
                 event.getVenueName(),
                 event.getCity(),
                 event.getStartAt(),
+                event.getEndAt(),
                 event.getDurationMinutes(),
                 event.getStatus(),
                 event.getCreatedAt(),

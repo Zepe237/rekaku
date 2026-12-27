@@ -27,6 +27,8 @@ public record EventResponse(
         String city,
         @NotNull
         Instant startAt,
+        @NotNull
+        Instant endAt,
         @NotNull @Min(1) @Max(600)
         Integer durationMinutes,
         @NotNull
