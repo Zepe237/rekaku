@@ -6,20 +6,28 @@ import com.feusap.rekaku.event_service.domain.Seat;
 import com.feusap.rekaku.event_service.dto.EventRequest;
 import com.feusap.rekaku.event_service.dto.EventResponse;
 import com.feusap.rekaku.event_service.dto.SectionRequest;
+import com.feusap.rekaku.event_service.exception.EventNotFoundException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @AllArgsConstructor
 public class EventService {
+    public static final String EVENT_CACHE = "events";
     private final EventRepository eventRepository;
     private final EventMapper eventMapper;
     @Transactional
@@ -49,4 +57,16 @@ public class EventService {
         return eventMapper.toResponse(eventCreated);
 
     }
+
+    @Transactional(readOnly = true)
+    @Cacheable(value = EVENT_CACHE, key = "#reference")
+    public EventResponse findByReference(String reference){
+        Optional<Event> event = eventRepository.findByReference(reference);
+        if(event.isEmpty()){
+            throw new EventNotFoundException(reference);
+        }
+        return eventMapper.toResponse(event.get());
+    }
+
+
 }

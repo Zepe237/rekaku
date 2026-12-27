@@ -7,11 +7,10 @@ import com.feusap.rekaku.event_service.dto.EventRequest;
 import com.feusap.rekaku.event_service.dto.EventResponse;
 import com.feusap.rekaku.event_service.dto.SeatResponse;
 import com.feusap.rekaku.event_service.dto.SectionRequest;
+import com.feusap.rekaku.event_service.exception.EventNotFoundException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
-import lombok.AllArgsConstructor;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,6 +22,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -64,6 +65,22 @@ class EventServiceTest {
         );
     }
 
+    private Event anEvent() {
+        Event event = new Event();
+        event.setReference("EV-2027-000042");
+        event.setTitle("Live sur les microservices");
+        event.setDescription("Un événement de démonstration");
+        event.setCategory(EventCategory.OTHER);
+        event.setVenueName("Accor Arena");
+        event.setCity("Paris");
+        event.setStartAt(Instant.parse("2027-06-15T18:00:00Z"));
+        event.setEndAt(Instant.parse("2027-06-15T22:00:00Z"));
+        event.setDurationMinutes(240);
+        event.setStatus(EventStatus.ON_SALE);
+        event.setCreatedAt(Instant.parse("2027-01-01T10:00:00Z"));
+        return event;
+    }
+
     @Test
     void shouldCreateEvent() {
         // GIVEN
@@ -97,6 +114,38 @@ class EventServiceTest {
         assertThrows(VenueAlreadyBookedException.class, () -> eventService.createEvent(aRequest()));
         verify(eventRepository, never()).save(any(Event.class));
     }
+
+    @Test
+    void shouldFindEventByReference() {
+        // GIVEN
+        Event event = anEvent();
+        when(eventRepository.findByReference(event.getReference())).thenReturn(Optional.of(event));
+
+        // WHEN
+        EventResponse found = eventService.findByReference(event.getReference());
+
+        // THEN
+        assertThat(found.reference()).isEqualTo(event.getReference());
+        assertThat(found.title()).isEqualTo(event.getTitle());
+        assertThat(found.venueName()).isEqualTo(event.getVenueName());
+        assertThat(found.city()).isEqualTo(event.getCity());
+        assertThat(found.status()).isEqualTo(event.getStatus());
+        assertThat(found.startAt()).isEqualTo(event.getStartAt());
+        assertThat(found.endAt()).isEqualTo(event.getEndAt());
+        verify(eventRepository).findByReference(event.getReference());
+    }
+
+    @Test
+    void shouldThrowWhenEventReferenceDoesNotExist() {
+        // GIVEN
+        String reference = "EV-2027-000042";
+        when(eventRepository.findByReference(reference)).thenReturn(Optional.empty());
+
+        // WHEN + THEN
+        assertThrows(EventNotFoundException.class, () -> eventService.findByReference(reference));
+        verify(eventRepository).findByReference(reference);
+    }
+
+
+
 }
-
-
