@@ -1,0 +1,33 @@
+package com.feusap.rekaku.event_service.controller;
+
+import com.feusap.rekaku.event_service.dto.EventRequest;
+import com.feusap.rekaku.event_service.dto.EventResponse;
+import com.feusap.rekaku.event_service.service.EventService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/event")
+@AllArgsConstructor
+public class EventController {
+    private final EventService eventService;
+    @Operation(summary = "create event", description = "Create Event with places")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "201",
+                            description = "Request created"
+                    )
+            }
+    )
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public EventResponse createEvent(@Valid @RequestBody EventRequest eventRequest){
+        return eventService.createEvent(eventRequest);
+    }
+}
