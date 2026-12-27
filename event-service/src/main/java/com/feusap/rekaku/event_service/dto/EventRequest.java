@@ -17,7 +17,7 @@ public record EventRequest(
         EventCategory category,
         @NotBlank
         String venueName,
-        @NotNull
+        @NotBlank
         String city,
         @NotNull @Future
         Instant startAt,

@@ -68,7 +68,7 @@ class EventServiceTest {
     void shouldCreateEvent() {
         // GIVEN
         EventRequest request = aRequest();
-        when(eventRepository.nexReferenceNumber()).thenReturn(42L);
+        when(eventRepository.nextReferenceNumber()).thenReturn(42L);
         when(eventRepository.save(any(Event.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // WHEN

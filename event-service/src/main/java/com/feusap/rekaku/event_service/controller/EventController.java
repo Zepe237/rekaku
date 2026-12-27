@@ -21,6 +21,7 @@ public class EventController {
             }
     )
     @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
     private String createEvent(@Valid @RequestBody EventRequest eventRequest){
         return "new Eventresponse()";
     }

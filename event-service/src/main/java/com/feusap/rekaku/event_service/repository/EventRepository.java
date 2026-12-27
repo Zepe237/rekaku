@@ -11,7 +11,7 @@ import java.util.UUID;
 @Repository
 public interface EventRepository extends JpaRepository<Event, UUID> {
     @Query(value = "SELECT nextval('event_reference_seq')", nativeQuery = true)
-    Long nexReferenceNumber();
+    Long nextReferenceNumber();
     boolean existsByVenueNameAndCityAndStatusNotAndStartAtBeforeAndEndAtAfter(
             String venueName, String city, EventStatus excludedStatus,
             Instant newEndAt, Instant newStartAt);

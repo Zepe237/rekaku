@@ -12,6 +12,7 @@ import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.Year;
@@ -24,11 +25,9 @@ import java.util.UUID;
 public class EventService {
     private final EventRepository eventRepository;
     private final EventMapper eventMapper;
+    @Transactional
     public EventResponse createEvent(EventRequest eventRequest){
 
-        if(eventRequest.title().isEmpty()){
-            throw new MethodArgumentNotValidException(eventRequest.description());
-        }
         Instant endAt = eventRequest.startAt().plus(eventRequest.durationMinutes(), ChronoUnit.MINUTES);
         if(eventRepository.existsByVenueNameAndCityAndStatusNotAndStartAtBeforeAndEndAtAfter(
             eventRequest.venueName(), eventRequest.city(), EventStatus.CANCELLED, endAt, eventRequest.startAt()
@@ -38,9 +37,8 @@ public class EventService {
         Event event = eventMapper.toEntity(eventRequest);
         event.setCreatedAt(Instant.now());
         event.setStatus(EventStatus.DRAFT);
-        event.setId(UUID.randomUUID());
         event.setEndAt(endAt);
-        long number = eventRepository.nexReferenceNumber();
+        long number = eventRepository.nextReferenceNumber();
         event.setReference(String.format("EV-%d-%06d", event.getStartAt().atZone(ZoneOffset.UTC).getYear(), number));
         for (SectionRequest section : eventRequest.sections()) {
             for (int rowIndex = 0; rowIndex < section.rows(); rowIndex++) {

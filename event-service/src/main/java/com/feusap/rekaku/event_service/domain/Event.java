@@ -1,6 +1,7 @@
 package com.feusap.rekaku.event_service.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,6 +25,7 @@ public class Event {
     @Column(nullable = false)
     private String reference;
     @Column(nullable = false)
+    @Size(max = 150)
     private String title;
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -44,7 +46,7 @@ public class Event {
     @Column(nullable = false)
     private Instant createdAt;
     @Column(nullable = false)
-    Instant endAt;
+    private Instant endAt;
     @Setter(AccessLevel.NONE)
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Seat> seats = new ArrayList<>();
