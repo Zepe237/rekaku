@@ -6,7 +6,6 @@ import com.feusap.rekaku.event_service.domain.Seat;
 import com.feusap.rekaku.event_service.dto.EventRequest;
 import com.feusap.rekaku.event_service.dto.EventResponse;
 import com.feusap.rekaku.event_service.dto.SectionRequest;
-import com.feusap.rekaku.event_service.exception.MethodArgumentNotValidException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
@@ -15,10 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.time.Year;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import java.util.UUID;
 
 @Service
 @AllArgsConstructor
