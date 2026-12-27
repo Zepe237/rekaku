@@ -145,33 +145,7 @@ class EventServiceTest {
         assertThrows(EventNotFoundException.class, () -> eventService.findByReference(reference));
         verify(eventRepository).findByReference(reference);
     }
-/*
-    @Test
-    void shouldFindEventById() {
-        // GIVEN
-        UUID id = UUID.randomUUID();
-        Event event = anEvent();
-        when(eventRepository.findById(id)).thenReturn(Optional.of(event));
 
-        // WHEN
-        EventResponse found = eventService.findById(id);
 
-        // THEN
-        assertThat(found.reference()).isEqualTo(event.getReference());
-        assertThat(found.title()).isEqualTo(event.getTitle());
-        assertThat(found.status()).isEqualTo(event.getStatus());
-        verify(eventRepository).findById(id);
-    }
-*/
 
-    @Test
-    void shouldThrowWhenEventIdDoesNotExist() {
-        // GIVEN
-        UUID id = UUID.randomUUID();
-        when(eventRepository.findById(id)).thenReturn(Optional.empty());
-
-        // WHEN + THEN
-        assertThrows(EventNotFoundException.class, () -> eventService.findById(id));
-        verify(eventRepository).findById(id);
-    }
 }

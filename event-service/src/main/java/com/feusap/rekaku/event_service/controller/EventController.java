@@ -33,20 +33,7 @@ public class EventController {
     public EventResponse createEvent(@Valid @RequestBody EventRequest eventRequest){
         return eventService.createEvent(eventRequest);
     }
-    /*
-    @Operation(summary = "Get all Events", description = "Get all event created")
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "find all events"
-            )
-    })
-    @ResponseStatus(HttpStatus.OK)
-    @GetMapping
-    public List<EventResponse> findAll(){
-        return eventService.findAll() ;
-    }
-    */
+
 
 
     @Operation(summary = "Get event by reference", description = "get events by reference")
