@@ -23,7 +23,7 @@ public record EventRequest(
         Instant startAt,
         @NotNull @Min(1) @Max(600)
         Integer durationMinutes,
-        @NotEmpty @Valid List<SectionRequest> sections
+        @NotEmpty List<@Valid SectionRequest> sections
 
 ) {
 }
