@@ -2,6 +2,7 @@ package com.feusap.rekaku.event_service.controller;
 
 import com.feusap.rekaku.event_service.dto.EventRequest;
 import com.feusap.rekaku.event_service.dto.EventResponse;
+import com.feusap.rekaku.event_service.dto.UpdateEventRequest;
 import com.feusap.rekaku.event_service.service.EventService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -53,5 +54,26 @@ public class EventController {
     @GetMapping("/{reference}")
     public EventResponse findByReference(@PathVariable String reference){
         return eventService.findByReference(reference);
+    }
+
+    @Operation(summary = "Update event", description = "update event")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Event updated"
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Event Not found"
+                    )
+
+            }
+    )
+    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{reference}")
+    public EventResponse updateEvent(@PathVariable String reference,
+                                     @Valid @RequestBody UpdateEventRequest request) {
+        return eventService.updateEvent(reference, request);
     }
 }

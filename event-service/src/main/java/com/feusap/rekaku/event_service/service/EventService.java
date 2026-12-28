@@ -6,14 +6,19 @@ import com.feusap.rekaku.event_service.domain.Seat;
 import com.feusap.rekaku.event_service.dto.EventRequest;
 import com.feusap.rekaku.event_service.dto.EventResponse;
 import com.feusap.rekaku.event_service.dto.SectionRequest;
+import com.feusap.rekaku.event_service.dto.UpdateEventRequest;
 import com.feusap.rekaku.event_service.exception.EventNotFoundException;
+import com.feusap.rekaku.event_service.exception.EventNotUpdatableException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -66,6 +71,39 @@ public class EventService {
             throw new EventNotFoundException(reference);
         }
         return eventMapper.toResponse(event.get());
+    }
+
+    @Transactional
+    @CacheEvict(value = EVENT_CACHE, key = "#reference")
+    public EventResponse updateEvent(String reference, UpdateEventRequest request) {
+        Event event = eventRepository.findByReference(reference)
+                .orElseThrow(() -> new EventNotFoundException(reference));
+
+        if (event.getStatus() == EventStatus.CANCELLED || event.getStatus() == EventStatus.COMPLETED) {
+            throw new EventNotUpdatableException(reference, event.getStatus());
+        }
+
+        Instant endAt = request.startAt().plus(request.durationMinutes(), ChronoUnit.MINUTES);
+
+        boolean venueTaken = eventRepository
+                .existsByVenueNameAndCityAndStatusNotAndStartAtBeforeAndEndAtAfterAndReferenceNot(
+                        request.venueName(), request.city(), EventStatus.CANCELLED,
+                        endAt, request.startAt(), reference);
+        if (venueTaken) {
+            throw new VenueAlreadyBookedException(request.venueName(), request.city(), request.startAt(), endAt);
+        }
+
+        event.setTitle(request.title());
+        event.setDescription(request.description());
+        event.setCategory(request.category());
+        event.setVenueName(request.venueName());
+        event.setCity(request.city());
+        event.setStartAt(request.startAt());
+        event.setDurationMinutes(request.durationMinutes());
+        event.setEndAt(endAt);
+
+        // Pas de save() : l'entité est gérée, Hibernate envoie l'UPDATE au commit (dirty checking).
+        return eventMapper.toResponse(event);
     }
 
 
