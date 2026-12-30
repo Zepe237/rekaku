@@ -18,4 +18,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             Instant newEndAt, Instant newStartAt);
 
     Optional<Event> findByReference(String reference);
+    boolean existsByVenueNameAndCityAndStatusNotAndStartAtBeforeAndEndAtAfterAndReferenceNot(
+            String venueName, String city, EventStatus excludedStatus,
+            Instant newEndAt, Instant newStartAt, String reference);
 }
