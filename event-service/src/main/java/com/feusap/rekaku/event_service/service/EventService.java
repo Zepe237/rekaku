@@ -12,22 +12,16 @@ import com.feusap.rekaku.event_service.exception.EventNotUpdatableException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
-
-import static java.util.stream.Collectors.toList;
 
 @Service
 @AllArgsConstructor
@@ -102,9 +96,7 @@ public class EventService {
         event.setDurationMinutes(request.durationMinutes());
         event.setEndAt(endAt);
 
-        // Pas de save() : l'entité est gérée, Hibernate envoie l'UPDATE au commit (dirty checking).
+        // No save(): the entity is managed, Hibernate sends the UPDATE at commit (dirty checking).
         return eventMapper.toResponse(event);
     }
-
-
 }

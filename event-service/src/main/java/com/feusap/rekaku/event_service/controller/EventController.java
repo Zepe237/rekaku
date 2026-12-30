@@ -12,9 +12,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Optional;
-
 @RestController
 @RequestMapping("/api/event")
 @AllArgsConstructor
@@ -35,18 +32,16 @@ public class EventController {
         return eventService.createEvent(eventRequest);
     }
 
-
-
     @Operation(summary = "Get event by reference", description = "get events by reference")
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "event finded"
+                            description = "Event found"
                     ),
                     @ApiResponse(
                             responseCode = "404",
-                            description = "Event Not found"
+                            description = "Event not found"
                     )
             }
     )
@@ -56,7 +51,7 @@ public class EventController {
         return eventService.findByReference(reference);
     }
 
-    @Operation(summary = "Update event", description = "update event")
+    @Operation(summary = "Update event", description = "Update the details of an event (seats are not changed)")
     @ApiResponses(
             value = {
                     @ApiResponse(
@@ -64,10 +59,17 @@ public class EventController {
                             description = "Event updated"
                     ),
                     @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid fields"
+                    ),
+                    @ApiResponse(
                             responseCode = "404",
-                            description = "Event Not found"
+                            description = "Event not found"
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "Venue already booked, or event cancelled or completed"
                     )
-
             }
     )
     @ResponseStatus(HttpStatus.OK)

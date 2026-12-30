@@ -1,11 +1,9 @@
 package com.feusap.rekaku.event_service.dto;
 
 import com.feusap.rekaku.event_service.domain.EventCategory;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.time.Instant;
-import java.util.List;
 
 public record UpdateEventRequest(
         @NotBlank @Size(max = 150) String title,
