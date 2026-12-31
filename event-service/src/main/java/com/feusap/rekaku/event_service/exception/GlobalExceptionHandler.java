@@ -33,4 +33,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, errors));
     }
+    @ExceptionHandler(UnDeletedEventException.class)
+    public ProblemDetail handleUnDeletedEventException(UnDeletedEventException ex){
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }

@@ -9,6 +9,7 @@ import com.feusap.rekaku.event_service.dto.SectionRequest;
 import com.feusap.rekaku.event_service.dto.UpdateEventRequest;
 import com.feusap.rekaku.event_service.exception.EventNotFoundException;
 import com.feusap.rekaku.event_service.exception.EventNotUpdatableException;
+import com.feusap.rekaku.event_service.exception.UnDeletedEventException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
@@ -97,6 +98,20 @@ public class EventService {
         event.setEndAt(endAt);
 
         // No save(): the entity is managed, Hibernate sends the UPDATE at commit (dirty checking).
+        return eventMapper.toResponse(event);
+    }
+    @CacheEvict(value = EVENT_CACHE, key = "#reference")
+    @Transactional
+    public EventResponse deleteEvent(String reference) {
+        Optional<Event> eventToDelete = eventRepository.findByReference(reference);
+        if (eventToDelete.isEmpty()) {
+            throw new EventNotFoundException(reference);
+        }
+        Event event = eventToDelete.get();
+        if(!event.getStatus().equals(EventStatus.DRAFT)){
+            throw new UnDeletedEventException(reference, event.getStatus());
+        }
+        event.setDeletedAt(Instant.now());
         return eventMapper.toResponse(event);
     }
 }

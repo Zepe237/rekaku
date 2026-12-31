@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -18,6 +19,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
+@SQLRestriction("deleted_at IS NULL")
 public class Event {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -47,6 +49,8 @@ public class Event {
     private Instant createdAt;
     @Column(nullable = false)
     private Instant endAt;
+    @Column
+    private Instant deletedAt;
     @Setter(AccessLevel.NONE)
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Seat> seats = new ArrayList<>();

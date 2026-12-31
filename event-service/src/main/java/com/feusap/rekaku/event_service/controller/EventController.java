@@ -78,4 +78,15 @@ public class EventController {
                                      @Valid @RequestBody UpdateEventRequest request) {
         return eventService.updateEvent(reference, request);
     }
+
+    @Operation(summary = "Delete event", description = "Delete existiong event")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Event has been deleted"),
+            @ApiResponse(responseCode = "404", description = "Event not found")
+    })
+    @DeleteMapping("/{reference}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public EventResponse deleteEvent(@PathVariable String reference){
+        return eventService.deleteEvent(reference);
+    }
 }
