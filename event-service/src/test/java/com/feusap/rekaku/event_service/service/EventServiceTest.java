@@ -6,6 +6,7 @@ import com.feusap.rekaku.event_service.domain.EventStatus;
 import com.feusap.rekaku.event_service.dto.*;
 import com.feusap.rekaku.event_service.exception.EventNotFoundException;
 import com.feusap.rekaku.event_service.exception.EventNotUpdatableException;
+import com.feusap.rekaku.event_service.exception.UnDeletedEventException;
 import com.feusap.rekaku.event_service.exception.VenueAlreadyBookedException;
 import com.feusap.rekaku.event_service.mapper.EventMapper;
 import com.feusap.rekaku.event_service.repository.EventRepository;
@@ -266,5 +267,42 @@ class EventServiceTest {
         // The entity is left untouched
         assertThat(existing.getVenueName()).isEqualTo("Accor Arena");
         assertThat(existing.getCity()).isEqualTo("Paris");
+    }
+    @Test
+    void shouldSoftDeleteDraftEvent() {
+        // GIVEN
+        Event draft = anUEvent();                       // statut DRAFT
+        when(eventRepository.findByReference(draft.getReference())).thenReturn(Optional.of(draft));
+
+        // WHEN
+        Instant before = Instant.now();
+        eventService.deleteEvent(draft.getReference());
+
+        // THEN: soft delete, the row is kept and marked
+        assertThat(draft.getDeletedAt()).isNotNull().isAfterOrEqualTo(before);
+        verify(eventRepository, never()).delete(any(Event.class));
+        verify(eventRepository, never()).save(any(Event.class));
+    }
+
+    @Test
+    void shouldRejectDeleteWhenEventDoesNotExist() {
+        // GIVEN
+        String reference = "EV-2027-999999";
+        when(eventRepository.findByReference(reference)).thenReturn(Optional.empty());
+
+        // WHEN + THEN
+        assertThrows(EventNotFoundException.class, () -> eventService.deleteEvent(reference));
+    }
+
+    @Test
+    void shouldRejectDeleteWhenEventIsOnSale() {
+        // GIVEN: an event on sale may already have bookings
+        Event onSale = anUEvent();
+        onSale.setStatus(EventStatus.ON_SALE);
+        when(eventRepository.findByReference(onSale.getReference())).thenReturn(Optional.of(onSale));
+
+        // WHEN + THEN
+        assertThrows(UnDeletedEventException.class, () -> eventService.deleteEvent(onSale.getReference()));
+        assertThat(onSale.getDeletedAt()).isNull();
     }
 }

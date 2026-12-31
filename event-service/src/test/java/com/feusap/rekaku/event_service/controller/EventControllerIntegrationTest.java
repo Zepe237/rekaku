@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -22,6 +23,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
 /**
@@ -82,6 +84,9 @@ class EventControllerIntegrationTest {
 
     @Autowired
     private EventRepository eventRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
     void setUp() {
@@ -171,5 +176,71 @@ class EventControllerIntegrationTest {
                 .put("/api/event/{reference}")
             .then()
                 .statusCode(404);
+    }
+
+    @Test
+    @DisplayName("DELETE then GET returns 404: the event is hidden and its cache entry evicted")
+    void shouldSoftDeleteEvent() {
+        // GIVEN: the event exists and is cached in Redis
+        String reference = createEvent();
+        given().pathParam("reference", reference)
+                .when().get("/api/event/{reference}")
+                .then().statusCode(200);
+
+        // WHEN
+        given().pathParam("reference", reference)
+                .when().delete("/api/event/{reference}")
+                .then().statusCode(204);
+
+        // THEN: neither Redis nor PostgreSQL serves it any more
+        given().pathParam("reference", reference)
+                .when().get("/api/event/{reference}")
+                .then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("A deleted event frees its venue: the same slot can be booked again")
+    void shouldFreeVenueAfterDelete() {
+        // GIVEN: an event at Accor Arena, then deleted
+        String reference = createEvent();
+        given().pathParam("reference", reference)
+                .when().delete("/api/event/{reference}")
+                .then().statusCode(204);
+
+        // WHEN + THEN: same venue, same slot -> accepted
+        given()
+                .contentType(ContentType.JSON)
+                .body(aRequest())
+                .when()
+                .post("/api/event")
+                .then()
+                .statusCode(201);
+    }
+
+    @Test
+    @DisplayName("DELETE twice returns 404 the second time")
+    void shouldReturn404WhenDeletingTwice() {
+        String reference = createEvent();
+        given().pathParam("reference", reference)
+                .when().delete("/api/event/{reference}")
+                .then().statusCode(204);
+
+        given().pathParam("reference", reference)
+                .when().delete("/api/event/{reference}")
+                .then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("The deleted row is still in the database (soft delete)")
+    void shouldKeepRowAfterDelete() {
+        String reference = createEvent();
+        given().pathParam("reference", reference)
+                .when().delete("/api/event/{reference}")
+                .then().statusCode(204);
+
+        Long rows = jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM event WHERE reference = ? AND deleted_at IS NOT NULL",
+                Long.class, reference);
+        assertThat(rows).isEqualTo(1L);
     }
 }
