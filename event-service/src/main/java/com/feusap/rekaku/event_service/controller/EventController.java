@@ -86,7 +86,7 @@ public class EventController {
     })
     @DeleteMapping("/{reference}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public EventResponse deleteEvent(String reference){
+    public EventResponse deleteEvent(@PathVariable String reference){
         return eventService.deleteEvent(reference);
     }
 }
